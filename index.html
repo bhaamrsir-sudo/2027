@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كل عام وانتي بخير يا يارا</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a001f, #3b003b, #5c005c, #2a0845);
+    background-size: 400% 400%;
+    animation: bgGradient 10s ease infinite;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    overflow-x: hidden;
+    color: #fff;
+    text-align: center;
+    position: relative;
+  }
+
+  @keyframes bgGradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .main-content {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+    gap: 22px;
+  }
+
+  h1 {
+    font-size: 2rem;
+    color: #ffb3ff;
+    text-shadow: 0 0 15px #ff00ff, 0 0 30px #b300ff;
+    animation: pulse 2s infinite alternate;
+  }
+
+  @keyframes pulse {
+    from { transform: scale(1); text-shadow: 0 0 15px #ff00ff; }
+    to { transform: scale(1.05); text-shadow: 0 0 30px #ff00ff, 0 0 50px #b300ff; }
+  }
+
+  /* القطط المتمايلة بكل مكان */
+  .cats-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    margin: 12px 0;
+  }
+
+  .cat-img {
+    width: 85px;
+    height: auto;
+    display: inline-block;
+    animation: sway 2s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 10px #ff66ff);
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .cat-img:nth-child(even) {
+    animation-duration: 2.4s;
+    animation-direction: alternate-reverse;
+    width: 70px;
+  }
+
+  @keyframes sway {
+    0% { transform: rotate(-14deg) translateY(0); }
+    100% { transform: rotate(14deg) translateY(-8px); }
+  }
+
+  /* زر الرسالة */
+  .icon-btn {
+    font-size: 4.5rem;
+    cursor: pointer;
+    transition: transform 0.3s, filter 0.3s;
+    user-select: none;
+    filter: drop-shadow(0 0 15px #d400ff);
+    animation: bounce 2s infinite;
+  }
+
+  .icon-btn:hover {
+    transform: scale(1.15);
+    filter: drop-shadow(0 0 25px #ff00ff);
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  /* صورة الكلب مخفية قبل فتح الرسالة */
+  .dog-container {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .dog-container.show {
+    display: flex;
+    animation: popIn 0.6s ease;
+  }
+
+  .dog-img {
+    width: 160px;
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 0 25px #ff66ff;
+    transition: transform 0.3s;
+    animation: bounce 2.5s infinite;
+  }
+
+  .dog-img:hover {
+    transform: scale(1.08);
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.5); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* النوافذ المنبثقة */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 0, 20, 0.85);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+
+  .modal-overlay.active {
+    display: flex;
+  }
+
+  .modal-box {
+    background: linear-gradient(145deg, #2a0035, #14001c);
+    border: 2px solid #ff66ff;
+    border-radius: 20px;
+    padding: 30px 25px;
+    max-width: 550px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 0 40px #ff00ff, inset 0 0 30px rgba(255, 0, 255, 0.1);
+    animation: modalIn 0.4s ease;
+    position: relative;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-box p {
+    font-size: 1.08rem;
+    line-height: 2;
+    color: #fce4ff;
+    margin-bottom: 15px;
+    text-align: right;
+  }
+
+  .modal-box .sad {
+    color: #ffb3c6;
+    font-weight: bold;
+  }
+
+  /* تلميح صغير يظهر فوق زر الإغلاق */
+  .close-hint {
+    font-size: 0.85rem;
+    color: #ffb3ff;
+    margin-top: 14px;
+    opacity: 0.85;
+    animation: hintPulse 1.8s infinite alternate;
+  }
+
+  @keyframes hintPulse {
+    from { opacity: 0.55; }
+    to { opacity: 1; }
+  }
+
+  .close-btn {
+    background: linear-gradient(90deg, #ff00cc, #7b00ff);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 30px;
+    font-size: 1.05rem;
+    cursor: pointer;
+    margin-top: 8px;
+    font-weight: bold;
+    box-shadow: 0 0 20px #ff00ff;
+    transition: transform 0.2s;
+  }
+
+  .close-btn:hover {
+    transform: scale(1.05);
+  }
+
+  /* التوقيع المزخرف بالإنجليزي */
+  .signature {
+    margin-top: 25px;
+    font-family: 'Brush Script MT', 'Lucida Handwriting', cursive;
+    color: #ffccff;
+    text-shadow: 0 0 15px #ff00ff, 0 0 30px #9900ff;
+    letter-spacing: 3px;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+  }
+
+  .signature.show {
+    opacity: 1;
+  }
+
+  .signature .name {
+    font-size: 2.3rem;
+    display: block;
+  }
+
+  .signature .ornament {
+    font-size: 1rem;
+    letter-spacing: 6px;
+    opacity: 0.85;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="fwCanvas"></canvas>
+
+<div class="main-content">
+  <h1>كل عام وانتي بخير يا يارا</h1>
+
+  <!-- القطط المتمايلة -->
+  <div class="cats-container">
+    <img src="cat.png" alt="قطة" class="cat-img">
+    <img src="cat.png" alt="قطة" class="cat-img">
+    <img src="cat.png" alt="قطة" class="cat-img">
+    <img src="cat.png" alt="قطة" class="cat-img">
+    <img src="cat.png" alt="قطة" class="cat-img">
+  </div>
+
+  <!-- زر فتح الرسالة الأولى -->
+  <div class="icon-btn" id="messageIcon" title="اضغط لفتح الرسالة">💌</div>
+
+  <!-- الكلب يظهر فقط بعد إغلاق الرسالة الأولى -->
+  <div class="dog-container" id="dogContainer">
+    <img src="dog.png" alt="كلب" class="dog-img" id="dogIcon" title="اضغط لفتح رسالة الكلب">
+  </div>
+
+  <!-- التوقيع -->
+  <div class="signature" id="signature">
+    <span class="ornament">✦ ─── ✦</span>
+    <span class="name">Bahaa</span>
+    <span class="ornament">✦ ─── ✦</span>
+  </div>
+</div>
+
+<!-- نافذة الرسالة الأولى -->
+<div class="modal-overlay" id="msgModal1">
+  <div class="modal-box">
+    <p>كل عام وانتي بخير يا يارا وهنا ما نحتفل بعيد المسيحين لا بس اقلك كل عام وانتي بخير وكل ساعة وانتي بخير فا اتس اوكي،</p>
+    <p>شكرا على السنتين يلي فاتو احلى ذكريات عليطلاق ولا تقولي اننا نعرف بعض من اقل من سنتين اصصصصصصصص نفجرك</p>
+    <p>وان شاء الله تقدمي بكالوريا سنة الجاية وتنجحي مع اني اغلل وشكرا على المصطلحات يلي اخترعتيها ومحد سامع عنها 😭،</p>
+    <p>ان شاء الله الضحكة ما تفارقك وتشوفي احلى الايام .</p>
+    <div class="close-hint">اضغطي على زر الإغلاق تحت عشان تطلع المفاجأة وتكملي</div>
+    <button class="close-btn" id="closeMsg1">إغلاق الرسالة</button>
+  </div>
+</div>
+
+<!-- نافذة رسالة الكلب -->
+<div class="modal-overlay" id="msgModal2">
+  <div class="modal-box">
+    <p class="sad">اخر فترة صراحة يعني كنت مزعوج نتوفة لا نتوفات لانك سويتي شغلة زعجتني انو هي عادي بس مش عادي بس انو هيك يعني اعرفك جدبة وبالاخر تكوني نسيتي ايش قايل لهيك سويتيها بس اتس اك نرمي المشاكل ب2026 ما نجيبها معنا</p>
+    <div class="close-hint">اضغطي على زر الإغلاق تحت عشان تشتغل الأغنية والمفرقعات</div>
+    <button class="close-btn" id="closeMsg2">إغلاق الرسالة</button>
+  </div>
+</div>
+
+<!-- الأغنية الساخرة -->
+<audio id="bgm" preload="auto">
+  <source src="song.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  // ===================== المفرقعات النارية =====================
+  const canvas = document.getElementById('fwCanvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let fireworksInterval;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  function createFirework(x, y) {
+    const colors = ['#ff00ff', '#ff66ff', '#b300ff', '#ff99ff', '#ff00cc', '#cc66ff', '#ffffff'];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const count = 55;
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count;
+      const speed = Math.random() * 5 + 2;
+      particles.push({
+        x: x,
+        y: y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 1,
+        color: color,
+        size: Math.random() * 3 + 1
+      });
+    }
+  }
+
+  function animateFireworks() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.05;
+      p.vx *= 0.98;
+      p.vy *= 0.98;
+      p.life -= 0.015;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.life;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    requestAnimationFrame(animateFireworks);
+  }
+  animateFireworks();
+
+  function startFireworks() {
+    if (!fireworksInterval) {
+      fireworksInterval = setInterval(() => {
+        createFirework(
+          Math.random() * canvas.width,
+          Math.random() * canvas.height * 0.7
+        );
+      }, 1200);
+    }
+  }
+  startFireworks();
+
+  // ===================== الرسائل والكلب والصوت =====================
+  const messageIcon = document.getElementById('messageIcon');
+  const dogContainer = document.getElementById('dogContainer');
+  const dogIcon = document.getElementById('dogIcon');
+  const msgModal1 = document.getElementById('msgModal1');
+  const msgModal2 = document.getElementById('msgModal2');
+  const closeMsg1 = document.getElementById('closeMsg1');
+  const closeMsg2 = document.getElementById('closeMsg2');
+  const signature = document.getElementById('signature');
+  const bgm = document.getElementById('bgm');
+
+  messageIcon.addEventListener('click', () => {
+    msgModal1.classList.add('active');
+    for (let i = 0; i < 5; i++) {
+      setTimeout(() => {
+        createFirework(Math.random() * canvas.width, Math.random() * canvas.height * 0.6);
+      }, i * 200);
+    }
+  });
+
+  closeMsg1.addEventListener('click', () => {
+    msgModal1.classList.remove('active');
+    dogContainer.classList.add('show');
+  });
+
+  dogIcon.addEventListener('click', () => {
+    msgModal2.classList.add('active');
+  });
+
+  closeMsg2.addEventListener('click', () => {
+    // تشغيل الأغنية مباشرة عند الضغط على الإغلاق
+    bgm.currentTime = 0;
+    bgm.play().catch(() => {});
+
+    msgModal2.classList.remove('active');
+
+    // تكثيف المفرقعات
+    clearInterval(fireworksInterval);
+    fireworksInterval = setInterval(() => {
+      createFirework(Math.random() * canvas.width, Math.random() * canvas.height * 0.7);
+    }, 350);
+
+    for (let i = 0; i < 10; i++) {
+      setTimeout(() => {
+        createFirework(Math.random() * canvas.width, Math.random() * canvas.height * 0.7);
+      }, i * 150);
+    }
+
+    signature.classList.add('show');
+  });
+</script>
+</body>
+</html>
